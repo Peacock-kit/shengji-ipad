@@ -1,0 +1,24 @@
+MediaPipe Tasks Vision and Face Landmarker
+Copyright The MediaPipe Authors and The TensorFlow Authors
+Apache License 2.0 (LICENSE-MediaPipe.txt)
+
+mediapipe-local.js bundles these local dependencies:
+
+@mediapipe/tasks-vision 0.10.21
+https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-0.10.21.tgz
+SHA-256 of package: 343736570f433c0100ffc360dbe70f09cc502a5fc573f5cd95954692edc9cfde
+Files used: vision_bundle.cjs, wasm/vision_wasm_internal.js and
+wasm/vision_wasm_internal.wasm. The JS was wrapped to expose a local API
+and the source map reference removed. The binary is unchanged after decoding.
+
+Face Landmarker v1 (float16) from Google AI Edge
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+SHA-256 of model: 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
+The bundled model is unchanged after base64 decoding and gzip decompression.
+See the model cards linked from https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+
+The model estimates visible facial landmark positions and blendshape weights.
+It cannot detect deception, measure stress, or determine a person's intentions.
+
+Standby diagram derived from canonical_face_model.obj by the MediaPipe authors (Apache 2.0), projected to SVG and recoloured.
+https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj

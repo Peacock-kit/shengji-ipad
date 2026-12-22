@@ -1,0 +1,15 @@
+離線字幕組件   Offline transcription
+
+whisper-node.js and whisper-node.wasm
+Single-thread browser runtime from @fugood/node-whisper-wasm 1.2.0-rc.3
+https://www.npmjs.com/package/@fugood/node-whisper-wasm/v/1.2.0-rc.3
+https://github.com/mybigday/whisper.node/tree/b474a15d218825d2e8d5acecf5140680db760cab
+https://github.com/ggml-org/whisper.cpp
+MIT licenses in LICENSE-whisper-node.txt and LICENSE-whisper-cpp.txt
+
+model-0.bin through model-7.bin
+OpenAI Whisper multilingual base Q5_1, sequential parts of the same model
+https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base-q5_1.bin
+https://github.com/openai/whisper
+MIT license in LICENSE-whisper-model.txt
+SHA-256 of combined file   422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
