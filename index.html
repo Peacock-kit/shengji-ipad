@@ -67,11 +67,10 @@
  <svg class="signalDrawing" viewBox="0 0 340 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29h33l5-8 5 16 6-8h24l6-16 7 33 7-24 5 7h25l6-8 6 18 6-10h11l8-26 10 51 9-37 7 12h13l6-6 6 11 6-5h22l7-13 7 28 8-22 6 7h16l4-5 6 11 5-6h42"/></svg>
  <span id="matchKicker">遊戲模式　/　最多 10 人</span>
  <strong id="matchHero">一分鐘測謊機</strong>
- <span id="matchHeroSub">回答最長 60 秒，停低 3 秒自動計分。</span>
+ <span id="matchHeroSub">每人固定 60 秒，停頓唔會提早計分。</span>
  <span id="matchHeroHelp">先望向鏡頭，用平時把聲講 15 秒做校準。</span>
 </div>
 <div class="gameOnly" id="matchCount" hidden></div>
-<div class="gameOnly" id="matchAutoHint" role="status" hidden></div>
 <div id="videoHUD" hidden><span class="tag" id="speaker">等待發言</span><span class="tag" id="timecode">00:00.00</span></div>
 </div>
 <div class="captions" id="caption">影像及聲音只會在這部 iPad 上處理</div>
@@ -143,7 +142,7 @@
 </section>
 <section class="gameOnly" id="matchPanel" data-phase="off">
  <div class="panel controlDeck">
-  <div class="panelTitle"><i></i><span id="matchStep">今輪設定</span><span class="spacer"></span><label id="autoSetting">停頓後計分<select id="matchAuto"><option value="2">2 秒</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="0">關閉</option></select></label><span id="matchOrder"></span></div>
+  <div class="panelTitle"><i></i><span id="matchStep">今輪設定</span><span class="spacer"></span><span id="fixedTime"><svg><use href="#lock"/></svg>固定 60 秒</span><span id="matchOrder"></span></div>
   <div id="matchForm">
    <label>參賽者暱稱<input id="matchName" maxlength="16" placeholder="參賽者 01" autocomplete="off"></label>
    <label>累計紅燈淘汰<select id="matchLimit"><option value="5">5 秒</option><option value="10">10 秒</option><option value="15" selected>15 秒</option><option value="30">30 秒</option><option value="0">不淘汰</option></select></label>
@@ -156,7 +155,6 @@
    <div class="turnButtons">
     <button id="matchAnswer" class="primary" hidden><svg><use href="#play"/></svg>開始回答</button>
     <button id="matchNext" class="primary" hidden>下一位</button>
-    <button id="matchEnd" class="primary" hidden disabled><svg><use href="#stop"/></svg>結束並計分</button>
     <button id="matchAbort" class="danger" hidden>取消今輪</button>
     <button id="matchDone" hidden>結算排名</button>
     <button id="matchAgain" class="primary" hidden>重新開賽</button>
@@ -187,7 +185,7 @@
 </main>
 <div id="toast" role="status" hidden></div>
 <dialog id="guide"><div class="guideTitle"><h2>使用聲跡</h2><button id="dismiss" class="icon" aria-label="關閉"><svg><use href="#cross"/></svg></button></div>
-<p>想玩一分鐘問答？撳頂部「測謊遊戲」，每人校準後由主持人提問，撳「開始回答」先計時。答完停低 3 秒會自動計分，最長 60 秒。</p>
+<p>想玩一分鐘問答？撳頂部「測謊遊戲」，每人校準後由主持人提問，撳「開始回答」。倒數 3 秒後計足一分鐘，時間到先自動計分。</p>
 <h3>1　面向鏡頭，自然說話 15 秒</h3>
 <p>取得對方同意後，按「開啟鏡頭及咪高峰」。請同一個人用平常的聲線說幾句，中間自然停頓。系統會累計 15 秒清晰面部畫面，同時收集至少 2 秒有音高的聲音。換人請按「重新校準」。</p>
 <h3>2　睇綜合變化</h3>
@@ -213,16 +211,16 @@
 <dialog id="gameRules">
  <div class="guideTitle"><h2>一分鐘測謊機</h2><button class="icon" id="closeRules" aria-label="關閉"><svg><use href="#cross"/></svg></button></div>
  <h3>先校準，再由主持人問問題</h3>
- <p>徵得同意後，每次一個人入鏡，影到面、膊頭同上胸。用平時把聲講 15 秒，最少要有 2 秒清晰人聲。校準好先由主持人提問。問完撳「開始回答」。倒數 3 秒之後開始計時，最長 60 秒。提問同倒數都唔計分。</p>
- <h3>講完停低幾秒就自動計分</h3>
- <p>「停頓後計分」預設 3 秒，可以改為 2 秒、5 秒或者關閉。開始回答後，收到人聲同有效讀數先會啟動。見到倒數時繼續講，倒數就會取消。最後等候自動計分嗰段時間唔會計入成績。短暫停頓後再講，仍然會分析講嘢中間嘅停頓。</p>
+ <p>徵得同意後，每次一個人入鏡，影到面、膊頭同上胸。用平時把聲講 15 秒，最少要有 2 秒清晰人聲。校準好先由主持人提問。問完撳「開始回答」。倒數 3 秒之後開始計時，每人固定 60 秒。提問同倒數都唔計分。</p>
+ <h3>計足一分鐘先結算</h3>
+ <p>中途停頓、細聲或者暫時離開鏡頭，倒數都會繼續。之前嘅有效讀數會保留，繼續講就可以接住分析。</p>
  <p>咪高峰亦可能收到旁人嘅聲音，回答期間請其他人保持安靜。</p>
- <p>一有綜合讀數，就可以撳「結束並計分」。中途收唔清楚，之前嘅分數都會保留。時間到會自動結算。撳「放棄今輪」先會取消成績。</p>
+ <p>時間到自動計分。撳「放棄今輪」會取消今輪，唔會記分。</p>
  <h3>大字百分比點計？</h3>
  <p>表情、語氣、音高同停頓係四個基本項目。視線穩定可追蹤時會加入眼神，胸口有清晰週期起伏時會加入呼吸參考。每一刻只平均有讀數嘅項目，最後再按有效時間計平均。胸口起伏只係畫面動作，唔係呼吸率。光線、講嘢、郁身同遮擋都會影響讀數。結果圖每條柱係一秒內嘅平均變化，冇讀數嘅位置會留空。</p>
  <p>綠燈 0–30%，黃燈 31–80%，紅燈 81% 起。持續紅燈約半秒會響兩聲。指數回落後先可以再響，兩次至少隔 5 秒。淘汰計紅燈總時間，唔係計響幾多次。第一位完成後就會鎖定淘汰設定。</p>
  <h3>點樣分勝負？</h3>
- <p>只要有有效讀數就可以上榜。紅燈累計達到所選秒數就出局。其餘參賽者以全段指數低者勝，同分比較紅燈時間，再相同就並列。上限 10 人，可以提早結算。每輪完成自動關鏡頭同咪，回答期間轉分頁或裝置斷線會停止收音同拍攝，有讀數就會提早計分。成績只保留喺呢個分頁，重新整理會清空。匯出檔案只包含暱稱同分數紀錄。</p>
+ <p>只要有有效讀數就可以上榜。紅燈累計達到所選秒數就出局。其餘參賽者以全段指數低者勝，同分比較紅燈時間，再相同就並列。上限 10 人，可以喺兩輪之間結算排名。每輪完成自動關鏡頭同咪，回答期間轉分頁或裝置斷線會停止收音同拍攝，未完成嘅回合會取消。成績只保留喺呢個分頁，重新整理會清空。匯出檔案只包含暱稱同分數紀錄。</p>
  <p class="important">測謊指數只係遊戲分，反映同自己平時相比嘅反應變化，唔代表講大話嘅機率。請尊重參賽者，可以隨時跳過問題或者取消今輪。</p>
 </dialog>
 <dialog id="gameConfirm">

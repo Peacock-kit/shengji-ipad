@@ -541,7 +541,6 @@ function sound(t){
  if(!a.hz&&a.db<s.noise+13)s.noise=s.noise*.975+a.db*.025;
  const hasVoice=a.db>clamp(s.noise+9,-59,-32)&&a.hz>0;
  if(!hasVoice)a.hz=0;
- if(window.SteadyMatch?.active)window.SteadyMatch.listen(a,performance.now()/1000);
  if(!s.ask&&s.measureWall!=null&&t-s.lastFace<.35&&t>=s.acoustic.cut){
   s.acoustic.train(a)
  }
@@ -1163,7 +1162,6 @@ reset();zoomTo(1);requestAnimationFrame(tick);
       this.perSecond=new Float64Array(60)
       this.duration=new Float64Array(60)
       this.sample=null
-      this.closed=false
       return this
     }
     static live(parts){
@@ -1173,7 +1171,7 @@ reset();zoomTo(1);requestAnimationFrame(tick);
     // A snapshot can close part of the interval, but must never extend
     // the last observation. A stalled camera runs down the clock only.
     advance(wallSec){
-      if(this.closed||this.origin===null||!Number.isFinite(wallSec)||this.elapsed>=END)return false
+      if(this.origin===null||!Number.isFinite(wallSec)||this.elapsed>=END)return false
       const next=Math.min(END,ticks(wallSec)-this.origin)
       if(next<this.elapsed)return false
       const dt=Math.min(next,this.until)-this.elapsed
@@ -1217,16 +1215,10 @@ reset();zoomTo(1);requestAnimationFrame(tick);
     series(){
       return Array.from(this.duration,(d,i)=>d?tenth(this.perSecond[i]/(SCALE*d)):null)
     }
-    end(wallSec){
-      this.advance(wallSec)
-      this.closed=true
-      this.sample=null
-      return this.snapshot(wallSec)
-    }
     snapshot(wallSec){
       this.advance(wallSec)
       const {elapsed,valid,voiced,red,total,coverage}=this
-      const done=this.closed||elapsed===END
+      const done=elapsed===END
       // A composite observation already requires the face AND usable speech.
       // A short utterance can fall between camera frames, so do not gate on
       // the separately sampled voiced-duration counter.
@@ -1436,9 +1428,6 @@ window.SteadyMatch=(()=>{
  const labels=['表情','語氣','音高','停頓','眼神','呼吸參考']
  const prompt='請主持人即場提問'
  let phase='off',list=[],last=null,name='',topic='',owner=null,round=null,motion=null
- let auto=null
- const delay=()=>Number($('matchAuto').value)
- const autoText=()=>delay()?'停低 '+delay()+' 秒自動計分':'講完可以即刻計分'
  let countAt=0,limit=15,rings=0,heartbeat=null,inspect=null
  const active=()=>phase!=='off'
  const busy=()=>['connecting','calibrating','question','countdown','running'].includes(phase)
@@ -1460,12 +1449,9 @@ window.SteadyMatch=(()=>{
   body.classList.toggle('inMatch',active())
   body.classList.toggle('inRound',busy())
   for(const [id,v] of Object.entries({matchForm:p==='setup',matchActions:p!=='setup',matchAbort:busy(),
-   matchAnswer:p==='question',matchEnd:p==='running',matchNext:p==='result'&&list.length<10,matchDone:p==='result'&&list.length>0,
+   matchAnswer:p==='question',matchNext:p==='result'&&list.length<10,matchDone:p==='result'&&list.length>0,
    matchAgain:p==='final',matchCount:p==='countdown',matchCard:!busy()}))show(id,v)
-  if(p!=='running')auto=null
-  show('autoSetting',p==='setup')
-  show('matchAutoHint',false)
-  $('matchEnd').disabled=true
+  show('fixedTime',p==='setup')
   text('matchAbort',p==='running'?'放棄今輪':'取消今輪')
   $('matchRules').disabled=busy()
   $('matchExit').disabled=busy()
@@ -1517,10 +1503,6 @@ window.SteadyMatch=(()=>{
    const values=r?[r.fouled?'出局':pad(r.rank),r.name,sec(r.red)+' 秒',r.score.toFixed(1)+'%']:[pad(i+1),'未上場','','—']
    for(const val of values){const cell=document.createElement('span');cell.textContent=val;line.append(cell)}
    if(r){
-    if(r.elapsed<60){
-     line.classList.add('early')
-     line.children[1].textContent=r.name+' · '+sec(r.elapsed)+'s'
-    }
     line.title='查看 '+r.name+' 嘅成績　·　回答 '+sec(r.elapsed)+' 秒'
     line.disabled=busy()
     line.onclick=()=>details(r)
@@ -1591,7 +1573,7 @@ window.SteadyMatch=(()=>{
   $('matchName').placeholder=defaultName()
   $('breathPart').title='只參考胸口可見嘅週期起伏，訊號不足唔計'
   $('matchMic').style.setProperty('--level','0')
-  card('遊戲模式　/　最多 10 人','一分鐘測謊機','回答最長 60 秒，'+autoText()+'。','先望向鏡頭，用平時把聲講 15 秒做校準。')
+  card('遊戲模式　/　最多 10 人','一分鐘測謊機','每人固定 60 秒，停頓唔會提早計分。','先望向鏡頭，用平時把聲講 15 秒做校準。')
   text('caption','先徵得同意，鏡頭要影到面、膊頭同上胸。')
   text('trackInfo','等待參賽者入鏡')
   display(null,'未開始','眼神同胸口起伏有足夠訊號先會計分',0,empty)
@@ -1627,12 +1609,12 @@ window.SteadyMatch=(()=>{
   // Covers track loss, session termination, and document visibility changes.
   if(!owner||previous!==owner)return
   owner=null;clearInterval(heartbeat);heartbeat=null
-  const saved=phase==='running'?round.end(seconds()):null
+  const saved=phase==='running'?round.snapshot(seconds()):null
   const reason=document.hidden?'離開畫面':'收音或畫面中斷'
   if(active())queueMicrotask(()=>{
    if(!busy()||owner)return
-   if(saved?.qualified)finish(saved,reason)
-   else preparation(reason+'，未有有效讀數，請重新校準。')
+   if(saved?.done)finish(saved)
+   else preparation(reason+'，今輪已取消，請重新校準。')
   })
  }
  async function connect(){
@@ -1677,7 +1659,7 @@ window.SteadyMatch=(()=>{
  }
  function block(t,wall){
   if(!active())return false
-  if(phase==='running')return !!auto?.cut
+  if(phase==='running')return false
   if(phase==='calibrating'&&s.meter.ready&&s.acoustic.finish()){
    motion.calibrate()
    s.base=100*2**(s.acoustic.base.pitch.mid/12);s.ask=true
@@ -1702,45 +1684,11 @@ window.SteadyMatch=(()=>{
   s.ask=false;s.audio=[];s.speech=[];s.events=[];s.sums={blink:0,pause:0}
   s.segment=null;s.lastTone=s.lastSound=-10;s.lastAudio=-2;s.sounding=false
   s.gate=new AlertGate();s.meter.clearMotion();s.acoustic.breakAt(now());motion.interrupt()
-  auto=delay()?{delay:delay(),last:wall,voice:-Infinity,hits:0,heard:false,quiet:0,cut:null}:null
   round=new SteadyRound(limit).start(wall);change('running')
   display(null,'等候聲音','請開始回答',0,empty)
-  text('matchInstruction','而家開始，'+autoText()+'。')
+  text('matchInstruction','回答時間 60 秒，時間到自動計分。')
   text('matchTopic',topic||name+'　·　自由回答中')
-  msg('望向鏡頭講幾句，有讀數就可以計分。')
- }
- // Consume microphone frames independently of face detection and UI timers.
- // Silence before the answer, missing audio frames, and host speech cannot
- // start the countdown. One isolated pitch hit cannot cancel it either.
- function listen(a,wall){
-  if(!auto||phase!=='running'||a.ask||wall<=auto.last)return
-  const dt=wall-auto.last
-  auto.last=wall
-  if(SpeechChange.voiced(a)){
-   auto.hits=wall-auto.voice<=.15?auto.hits+1:1
-   auto.voice=wall
-   if(auto.hits>=2){
-    auto.heard=true;auto.quiet=0
-    if(auto.cut){
-     auto.cut=null
-     show('matchAutoHint',false)
-     text('matchPhase','回答中')
-    }
-   }
-   return
-  }
-  if(!auto.heard||dt>.35)return
-  auto.quiet+=dt
-  // Allow brief unvoiced consonants. Stop adding observations before the
-  // pause detector's .4s threshold. If speech resumes, the acoustic history
-  // is still available to measure the actual gap between utterances.
-  if(!auto.cut&&auto.quiet>=.24&&(round.valid||round.sample)){
-   round.observe(wall,null,false)
-   if(round.valid){
-    auto.cut=round.snapshot(wall).elapsed
-    s.gate.interrupt()
-   }
-  }
+  msg('望向鏡頭講幾句，停頓期間倒數會繼續。')
  }
  function missing(){if(phase==='running')round.observe(seconds(),null,false)}
  function lost(){if(!busy())return;motion?.interrupt();missing()}
@@ -1748,9 +1696,8 @@ window.SteadyMatch=(()=>{
  function alarm(){if(phase==='running')rings++}
  function update(){
   if(!owner||owner!==s||document.hidden)return
-  if(modelError){
-   if(phase==='running'&&round.snapshot(seconds()).valid>0)finish(round.end(seconds()),'面部追蹤中斷')
-   else abort('面部追蹤未能啟動。請用 Safari 重新開啟聲跡。')
+  if(modelError&&phase!=='running'){
+   abort('面部追蹤未能啟動。請用 Safari 重新開啟聲跡。')
    return
   }
   const wall=seconds(),audio=s.audio.at(-1)
@@ -1772,50 +1719,26 @@ window.SteadyMatch=(()=>{
    }
   }else if(phase==='running'){
    const r=round.snapshot(wall)
-   if(auto?.cut&&auto.quiet>=auto.delay&&wall-auto.voice>.14){
-    finish(round.end(wall),'停頓 '+auto.delay+' 秒，自動計分',true)
-    return
-   }
    if(r.done){finish(r);return}
    showClock(r.remaining);totals(r)
-   $('matchEnd').disabled=!r.valid
    text('caption',topic||name+'　·　自由回答中')
    text('matchInstruction',r.valid?'全段平均 '+r.score.toFixed(1)+'%　·　紅燈警報 '+rings+' 次':'請望住鏡頭講幾句，收到聲音同畫面就可以計分。')
-   if(auto?.cut&&auto.quiet>=.40){
-    const left=Math.max(0,auto.delay-auto.quiet)
-    const message=Math.max(1,Math.ceil(left))+' 秒後自動計分　·　繼續講就取消倒數'
-    text('matchAutoHint',message);show('matchAutoHint',true)
-    $('matchAutoHint').style.setProperty('--left',(left/auto.delay).toFixed(3))
-    text('matchPhase','等候計分')
-    msg('等候計分期間唔會加停頓分。')
-    return
-   }
    const faceMissing=!s.measureWall||wall-s.measureWall>.4
    const status=faceMissing?(s.faces.length>1?'請保持一人入鏡':'請望向鏡頭'):!round.sample?'等候清晰人聲':null
-   if(limit&&r.red>=limit)msg('紅燈已達出局門檻，可以結束並計分。')
-   else if(status)msg(status+(r.valid?'。之前嘅讀數已保留，可以即刻計分。':'，倒數繼續。'))
-   else msg(motion?.read()==null?motion?.reason+'，未計呼吸參考。':autoText()+'。')
+   if(limit&&r.red>=limit)msg('紅燈已達出局門檻，時間到先結算。')
+   else if(status)msg(status+'，倒數繼續。'+(r.valid?'之前嘅讀數已保留。':''))
+   else msg(motion?.read()==null?motion?.reason+'，未計呼吸參考。':'停頓唔會提早完場，時間到自動計分。')
   }
  }
- function endAnswer(){
-  if(phase!=='running'||!round||owner!==s)return
-  const wall=seconds()
-  if(!round.snapshot(wall).valid)return
-  finish(round.end(wall))
- }
- function finish(r,reasonStopped='',automatic=false){
-  if(phase!=='running'||!round||!r.done)return
-  // While cut is set there have been no further contributions to any
-  // metric. Omit the trailing wait from the clock, history, and CSV too.
-  if(auto?.cut)r={...r,elapsed:auto.cut}
+ function finish(r){
+  if(phase!=='running'||!round||!r.done||r.elapsed!==60)return
   last={...r,id:list.length+1,name,rings,series:round.series().slice(0,Math.ceil(r.elapsed))}
   if(r.qualified)list.push(last)
   round=null
   resetOnly();change('result');board();historyFor(last)
   totals(r);showDuration(r);text('matchSound','已關咪');$('matchMic').style.setProperty('--level','0')
   text('matchTimerLabel','回答用時')
-  const ended=automatic?'自動計分':r.elapsed<60?'提早結算':'完成回答'
-  text('matchTopic',name+'　·　'+(r.qualified?(r.fouled?'出局':ended):'未能入榜'))
+  text('matchTopic',name+'　·　'+(r.qualified?(r.fouled?'出局':'完成回答'):'未能入榜'))
   text('matchInstruction','有效分析 '+sec(r.valid)+' 秒　·　清晰人聲 '+sec(r.voiced)+' 秒　·　警報 '+rings+' 次')
   text('matchNext',r.qualified?'下一位':'重新校準')
   const reason=r.qualified?(r.fouled?'紅燈累計達到 '+limit+' 秒':'暫列第 '+SteadyRound.rank(list).find(x=>x.id===last.id).rank+' 名'):'未收到有效嘅聲音同面部讀數。'
@@ -1824,7 +1747,7 @@ window.SteadyMatch=(()=>{
   card(name+'　/　'+sub,r.qualified?r.score.toFixed(1)+'%':'未能計分',reason,detail)
   display(r.qualified?r.score:null,'全段平均',detail,0,r.qualified?r.parts:empty)
   text('caption',r.qualified?'已關閉鏡頭同咪高峰　·　撳名次可查看詳細得分':'已關閉鏡頭同咪高峰　·　今輪唔計分')
-  msg(automatic?reasonStopped+'。等候時間唔計入成績。':reasonStopped?reasonStopped+'，已按之前嘅有效讀數計分。':r.qualified?'成績只保留喺本分頁，離開前可以匯出。':reason)
+  msg(r.qualified?'成績只保留喺本分頁，離開前可以匯出。':reason)
   if(list.length===10)finale()
  }
  function finale(){
@@ -1853,10 +1776,8 @@ window.SteadyMatch=(()=>{
  $('matchExit').onclick=leave
  $('matchStart').onclick=connect
  $('matchAnswer').onclick=beginAnswer
- $('matchEnd').onclick=endAnswer
  $('matchAbort').onclick=()=>abort('已取消今輪，冇加入排行榜。')
  $('matchNext').onclick=()=>{if(last?.qualified)$('matchName').value='';preparation()}
- $('matchAuto').onchange=()=>text('matchHeroSub','回答最長 60 秒，'+autoText()+'。')
  $('matchLimit').onchange=()=>{limit=Number($('matchLimit').value);totals()}
  $('matchDone').onclick=$('matchFinish').onclick=finale
  $('matchClear').onclick=$('matchAgain').onclick=()=>confirm('清空成績，重新開賽？','今場所有參賽者嘅成績都會清除。',clearAll)
@@ -1864,6 +1785,6 @@ window.SteadyMatch=(()=>{
  $('matchRules').onclick=()=>$('gameRules').showModal()
  $('closeRules').onclick=()=>$('gameRules').close()
  $('closeDetail').onclick=()=>$('matchDetail').close()
- return {get active(){return active()},get locked(){return active()&&phase!=='calibrating'},resetting,frame,breath,listen,measure,block,alarm,missing,lost,restarted:freshMotion}
+ return {get active(){return active()},get locked(){return active()&&phase!=='calibrating'},resetting,frame,breath,measure,block,alarm,missing,lost,restarted:freshMotion}
 })()
 

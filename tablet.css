@@ -9,7 +9,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100% }
 #main { padding:var(--top) var(--right) var(--bottom) var(--left) }
 button,select,#overlay { touch-action:manipulation }
 button,select,canvas { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none }
-#matchForm :is(input,select),#lang,#matchAuto,#speed { font-size:max(16px,1rem) }
+#matchForm :is(input,select),#lang,#speed { font-size:max(16px,1rem) }
 header button,.turnButtons button,dialog button,#start {
   min-height:44px;
 }
@@ -59,7 +59,6 @@ dialog .guideTitle { position:sticky; z-index:1; top:-1px; background:#181127 }
   #matchForm label { gap:2px }
   #matchForm :is(input,select,#matchStart) { height:clamp(32px,calc(50cqh - 1.74rem),54px) }
   #matchForm #matchStart { font-size:1rem; padding-inline:.42em }
-  #matchAuto { height:calc(var(--bar) - 6px); padding:0 .34em }
   #matchPanel { gap:var(--gap); grid-template-columns:minmax(0,43fr) minmax(0,57fr) }
   #matchBoard { flex:1; height:auto; padding:.3rem .65rem }
   .turnInfo { padding:.5rem var(--gameSpace); justify-content:safe center }
@@ -164,7 +163,6 @@ dialog .guideTitle { position:sticky; z-index:1; top:-1px; background:#181127 }
   header .status { display:none }
   header .spacer { min-width:0 }
   header button { padding-inline:.45em }
-  #matchAuto { height:31px }
   #matchForm :is(input,select,#matchStart) { height:42px }
   .alarmTools button,.panelTitle button.mini { min-height:32px }
   #matchPanel .panelTitle { min-height:36px }

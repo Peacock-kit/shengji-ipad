@@ -316,13 +316,8 @@ body:is([data-game=result],[data-game=final]) .signalDrawing{height:10%}
  .inMatch #matchNote{padding-bottom:.45em}
 }
 
-#autoSetting{display:flex;align-items:center;gap:.48em;font-size:.87rem;font-weight:500;letter-spacing:0;color:#ddd4ee;white-space:nowrap}
-#matchAuto{background:#120c20;border:1px solid #57456d;color:var(--game);height:clamp(23px,3.1vh,38px);min-height:0;padding:0 .6em;line-height:1.15;border-radius:6px;font-weight:600}
-#matchAutoHint{position:absolute;inset:auto 50% .8em auto;transform:translateX(50%);max-width:95%;border:1px solid #f7c16075;border-radius:9px;padding:.52em 1em .7em;font-size:clamp(12px,1.04vw,21px);color:#ffdc8d;background:#100b1bf2;white-space:nowrap;overflow:hidden;font-weight:650;letter-spacing:.02em;pointer-events:none;z-index:3;box-shadow:0 2px 12px #0007}
-#matchAutoHint::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--game);width:100%;transform-origin:left;transform:scaleX(var(--left,1));transition:transform .08s linear}
+#fixedTime{display:inline-flex;align-items:center;gap:.38em;border:1px solid #69512e;background:#30251d;color:var(--game);font-size:.9rem;font-weight:650;letter-spacing:0;border-radius:6px;padding:.28em .65em;white-space:nowrap}
+#fixedTime svg{width:1.08em;height:1.08em}
 @media(max-width:480px){
- #autoSetting{font-size:11px;gap:5px}
- #matchAuto{padding:0 .4em}
- #matchAutoHint{font-size:11px;padding-inline:.6em}
+ #fixedTime{font-size:11px;padding:.25em .5em}
 }
-
