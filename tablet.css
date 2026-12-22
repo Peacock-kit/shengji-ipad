@@ -1,0 +1,172 @@
+/* Keep controls large enough for fingers, including iPad with a trackpad. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100% }
+:root {
+  --left:max(12px,env(safe-area-inset-left));
+  --right:max(12px,env(safe-area-inset-right));
+  --top:env(safe-area-inset-top,0px);
+  --bottom:env(safe-area-inset-bottom,0px);
+}
+#main { padding:var(--top) var(--right) var(--bottom) var(--left) }
+button,select,#overlay { touch-action:manipulation }
+button,select,canvas { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none }
+#matchForm :is(input,select),#lang,#matchAuto,#speed { font-size:max(16px,1rem) }
+header button,.turnButtons button,dialog button,#start {
+  min-height:44px;
+}
+button.icon { min-width:44px }
+#camOnly,button.mini,.tools button,.tools select,footer :is(select,button),
+.zoomGroup button.icon,.alarmTools button { min-height:38px }
+#scrub { height:28px; touch-action:pan-y }
+#timeline { touch-action:none }
+#tip { max-height:100%; overflow:hidden; overflow-wrap:anywhere; font-size:1rem }
+#toast { bottom:calc(3.8rem + var(--bottom)) }
+dialog { overflow:auto; overscroll-behavior:contain }
+dialog .guideTitle { position:sticky; z-index:1; top:-1px; background:#181127 }
+@media (display-mode:standalone) {
+  #full { display:none }
+}
+
+/* Reuse the desktop grid in landscape. Always reserve space for all ten scores. */
+@media (min-width:700px) {
+  :root { font-size:clamp(13px,1.2vw,18px) }
+  #main,.inMatch #main {
+    --meter:clamp(104px,14.2dvh,172px);
+    --desk:minmax(199px,1fr);
+    --gap:clamp(5px,.95dvh,12px);
+    --bar:clamp(36px,4.95dvh,54px);
+    height:100dvh; min-height:calc(650px + var(--top) + var(--bottom));
+    display:grid; gap:var(--gap);
+    grid-template-rows:auto minmax(0,1.4fr) var(--meter) var(--desk) auto;
+  }
+  .inMatch #main { --meter:clamp(114px,17dvh,188px); --desk:minmax(205px,1fr) }
+  header { height:clamp(48px,7dvh,84px); padding-top:2px; gap:.52rem }
+  header button { flex:none }
+  .brand { flex:none }
+  .headline { min-width:0 }
+  .status { flex:none; margin-right:.12rem }
+  footer { flex-wrap:nowrap; padding:0 .24rem 3px; gap:.48rem }
+  footer #activity { order:0; flex:0 1 auto; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  footer .notice,footer label { white-space:nowrap; flex:none }
+  .monitors { gap:var(--gap) }
+  .panelTitle,#matchPanel .panelTitle { height:var(--bar); padding-inline:.7rem }
+  .panelTitle button.mini { min-height:calc(var(--bar) - 4px); min-width:44px; font-size:.95rem }
+  .viewer { aspect-ratio:auto; min-height:0 }
+  .inMatch .source,.editor { height:auto }
+  .captions { height:clamp(41px,5.8dvh,75px); min-height:0 }
+  #standby { gap:clamp(4px,1.25dvh,18px) }
+  .ready strong { font-size:1.35rem }
+  #matchForm { container-type:size; gap:.5rem .8rem; padding:.34rem var(--gameSpace) }
+  #matchForm label { gap:2px }
+  #matchForm :is(input,select,#matchStart) { height:clamp(32px,calc(50cqh - 1.74rem),54px) }
+  #matchForm #matchStart { font-size:1rem; padding-inline:.42em }
+  #matchAuto { height:calc(var(--bar) - 6px); padding:0 .34em }
+  #matchPanel { gap:var(--gap); grid-template-columns:minmax(0,43fr) minmax(0,57fr) }
+  #matchBoard { flex:1; height:auto; padding:.3rem .65rem }
+  .turnInfo { padding:.5rem var(--gameSpace); justify-content:safe center }
+  #matchNote { padding-bottom:.5em; max-height:3.2em; overflow:auto }
+  .tools { padding:0 .6rem; min-height:44px; flex-wrap:nowrap }
+  .tools #transport { order:0 }
+  .tools .zoomGroup { margin-left:0 }
+  #matchMic { display:flex }
+  #matchVitals>div,.inMatch #matchVitals>div { font-size:clamp(11px,.96vw,17px) }
+  .inMatch #faceMeter .alarmTools { flex-direction:column }
+  #faceMeter .alarmTools button { font-size:.96rem }
+  #faceMeter .signal { gap:.44rem }
+  #breakdown { font-size:clamp(12px,1.04vw,18px) }
+  #faceMeter #drivers { font-size:clamp(12px,.98vw,16px) }
+  #faceMeter .bigDigits { flex-wrap:nowrap; align-self:center; padding-bottom:.11em }
+  .stats .readings { line-height:1.17 }
+}
+@media (min-width:700px) and (max-height:740px) {
+  #main,.inMatch #main { --gap:5px; --bar:34px }
+  .inMatch #main { --desk:199px; --meter:115px }
+  #main { --desk:191px; --meter:100px }
+  header { height:46px }
+  footer { padding-bottom:1px }
+  .inMatch #matchCard { gap:4px }
+  .inMatch #faceMeter .signal { gap:4px }
+  .inMatch #breakdown { row-gap:4px }
+  .inMatch .timerBody { gap:3px; padding:4px 6px }
+  .inMatch #matchVitals { padding-block:4px }
+  #matchNote { padding-bottom:.3em }
+  .stats>div { gap:0 }
+  .stats .readings { line-height:1.14 }
+  .change { gap:2px!important }
+  #standby { gap:5px }
+  .ready { gap:3px }
+  #start { padding-block:0 }
+  #faceMeter { padding-block:4px }
+}
+@media (min-width:700px) and (max-width:970px) {
+  header .headline { display:block }
+  [data-mode=file] header .headline { display:none }
+  .brand { font-size:1.42rem }
+  header button { padding-inline:.56em }
+  #openFile span { display:none }
+  .panelTitle,#matchPanel .panelTitle { padding-inline:.48rem; gap:.32rem }
+  #faceMeter,.inMatch #faceMeter {
+    grid-template-columns:16% minmax(0,1fr) 21% auto;
+    gap:8px; padding:6px 8px 6px 0;
+  }
+  .inMatch #faceMeter .bigDigits,#faceMeter .bigDigits { font-size:6.35vw }
+  #faceMeter .lights,.inMatch #faceMeter .lights { gap:4px; padding-inline:.35rem }
+  #faceMeter .lamp i { width:4.2vw }
+  .alarmTools { display:grid; grid-column:auto; grid-template-columns:auto auto; gap:5px }
+  .alarmTools button { padding-inline:.55em }
+  #matchPanel { grid-template-columns:minmax(0,44fr) minmax(0,56fr) }
+  #matchBoard { padding-inline:4px; column-gap:7px }
+  #matchBoard .slot { grid-template-columns:2em minmax(0,1fr) 3.5em 3.2em; font-size:12px; gap:3px; padding:0 .2em }
+  #matchForm { gap:8px; grid-template-columns:minmax(0,1fr) minmax(125px,.82fr) }
+  #matchForm :is(input,select) { padding-inline:.4em }
+  #matchForm #matchStart { font-size:12px }
+  #matchNote { font-size:11.5px }
+  .inMatch #breakdown { column-gap:9px }
+  #faceMeter #drivers { font-size:11px }
+  .turnButtons { gap:5px }
+  .turnButtons button { padding-inline:.58em }
+}
+
+/* In taller windows, keep the camera above the two auxiliary views. */
+@media (min-width:700px) and (orientation:portrait), (min-width:700px) and (max-width:850px) {
+  #main,.inMatch #main { --desk:clamp(222px,23dvh,310px); min-height:calc(972px + var(--top) + var(--bottom)); --bar:40px }
+  #main { --meter:112px }
+  header { height:56px }
+  .captions { height:48px }
+  .inMatch #main { --meter:134px }
+  @media (max-height:1010px) {
+    #main,.inMatch #main { --gap:6px; --bar:36px; --desk:221px; min-height:calc(921px + var(--top) + var(--bottom)) }
+    header { height:48px }
+  }
+  .monitors,.inMatch .monitors {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:minmax(0,1.37fr) minmax(0,1fr);
+  }
+  .source { grid-column:1/-1 }
+  #matchMonitor .timerBody {
+    grid-template-columns:minmax(0,1fr) minmax(98px,38%);
+    grid-template-rows:minmax(0,1fr) auto;
+    padding:5px 10px; gap:5px 9px;
+  }
+  .dial { grid-row:span 2; min-height:0 }
+  .inMatch #matchVitals { grid-template-columns:1fr; grid-template-rows:repeat(3,minmax(0,1fr)); border:none; padding:0 }
+  #matchVitals>div,.inMatch #matchVitals>div { align-content:center; font-size:12px; gap:2px }
+  #matchVitals>div+div { border-left:none; border-top:1px solid var(--line) }
+  #matchMonitor .panelTitle { font-size:1rem }
+  #matchPlayer { font-size:.9rem }
+  .stats { grid-template-rows:1fr 1fr 1.28fr .74fr; font-size:13px; line-height:1.15; padding-inline:.8rem }
+  .stats .readings { display:grid; grid-template-columns:1fr 1fr; column-gap:1rem; align-items:center }
+  .stats>div { gap:0 }
+  .stats .change { gap:2px!important }
+}
+@media (max-width:699px) {
+  #main { padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right)) }
+  header { flex-wrap:wrap; height:auto; min-height:48px }
+  header .status { display:none }
+  header .spacer { min-width:0 }
+  header button { padding-inline:.45em }
+  #matchAuto { height:31px }
+  #matchForm :is(input,select,#matchStart) { height:42px }
+  .alarmTools button,.panelTitle button.mini { min-height:32px }
+  #matchPanel .panelTitle { min-height:36px }
+}
+

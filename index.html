@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0813">
+<meta name="apple-mobile-web-app-title" content="聲跡">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon256.png">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<title>聲跡 · 一分鐘測謊遊戲</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="tablet.css"><link rel="stylesheet" href="install.css">
+<script defer src="client.js"></script>
+<script defer src="face.js"></script><script defer src="audio.js"></script><script defer src="app.js"></script>
+
+<script defer src="touch.js"></script><script defer src="install.js"></script>
+</head>
+<body data-mode="idle">
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="gameMark" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol><symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v5c0 8-12 8-12 0zM6 6H2q0 7 5 6m11-6h4q0 7-5 6m-5 3v5m-5 1h10"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2.6 3H20a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H5a2 2 0 0 1-2-2"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.3"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4l14 0-4 5 4 5H5"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-4 0h8"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M18 5v14L8 12zM5 5v14"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M6 5v14l10-7zM19 5v14"/></symbol>
+</defs></svg>
+<main id="main">
+<header>
+<div class="brand"><svg viewBox="0 0 34 30"><path d="M3 12v6m6-12v18m6-22v26m6-20v14m6-11v8m5-6v4"/></svg>聲跡</div>
+<span class="headline" id="title">即時面部與語音分析</span>
+<div class="spacer"></div>
+<button id="offlineButton" title="離線安裝及權限"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="offlineTick" d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span id="offlineLabel">檢查離線</span></button>
+<span class="status" id="state"><i></i><span id="stateText">待機</span></span>
+<button id="matchMode"><svg><use href="#gameMark"/></svg>測謊遊戲</button>
+<button id="matchExit" class="gameOnly"><svg><path d="m10 5-7 7 7 7M3 12h18"/></svg>分析模式</button>
+<button id="matchRules" class="gameOnly icon" title="遊戲玩法" aria-label="遊戲玩法"><svg><use href="#info"/></svg></button>
+<button id="openFile" title="匯入影片"><svg><use href="#file"/></svg><span>匯入影片</span></button>
+<button id="switchCam" class="primary" hidden><svg><use href="#camera"/></svg>開啟鏡頭</button>
+<button id="stopAll" class="danger" hidden><svg><use href="#stop"/></svg><span id="stopText">停止分析</span></button>
+<button class="icon" id="help" aria-label="使用說明" title="使用說明"><svg><use href="#info"/></svg></button>
+<input type="file" id="upload" accept="video/*,.m4v,.mov" hidden>
+</header>
+<div class="monitors">
+<section class="panel source">
+<div class="panelTitle"><i></i><span id="sourceTitle">即時影像</span><span class="spacer"></span><span id="resolution"></span><button class="mini" id="mirror" title="左右翻轉" aria-pressed="true">鏡像</button></div>
+<div class="viewer">
+<video id="video" playsinline webkit-playsinline preload="auto"></video>
+<canvas id="overlay"></canvas>
+<div id="standby"><div class="guides"></div>
+<div class="ready"><strong id="startTitle">建立面部與語音基準</strong>
+<span id="startText">請先取得對方同意，面向鏡頭自然說話 15 秒。</span></div>
+<button id="start" class="primary"><svg><use href="#camera"/></svg><span id="startLabel">開啟鏡頭及咪高峰</span></button>
+<button id="camOnly">只開鏡頭</button>
+</div>
+<div class="gameOnly" id="matchCard">
+ <div class="guides"></div>
+ <svg class="signalDrawing" viewBox="0 0 340 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29h33l5-8 5 16 6-8h24l6-16 7 33 7-24 5 7h25l6-8 6 18 6-10h11l8-26 10 51 9-37 7 12h13l6-6 6 11 6-5h22l7-13 7 28 8-22 6 7h16l4-5 6 11 5-6h42"/></svg>
+ <span id="matchKicker">遊戲模式　/　最多 10 人</span>
+ <strong id="matchHero">一分鐘測謊機</strong>
+ <span id="matchHeroSub">回答最長 60 秒，停低 3 秒自動計分。</span>
+ <span id="matchHeroHelp">先望向鏡頭，用平時把聲講 15 秒做校準。</span>
+</div>
+<div class="gameOnly" id="matchCount" hidden></div>
+<div class="gameOnly" id="matchAutoHint" role="status" hidden></div>
+<div id="videoHUD" hidden><span class="tag" id="speaker">等待發言</span><span class="tag" id="timecode">00:00.00</span></div>
+</div>
+<div class="captions" id="caption">影像及聲音只會在這部 iPad 上處理</div>
+</section>
+<section class="panel closeup">
+<div class="panelTitle"><i></i>面部特寫 <span id="mag">—</span><span class="spacer"></span><button class="mini" id="lines" aria-pressed="true" title="顯示或隱藏眼眉及嘴部輪廓">標線</button></div>
+<div class="faceView"><canvas id="faceCanvas"></canvas><div id="mesh"><img src="mesh.svg" alt=""><b></b></div>
+<div id="featureTags"></div><span id="trackInfo">等待面部入鏡</span></div>
+</section>
+<div id="matchHistory" class="gameOnly panel" hidden>
+ <div class="panelTitle"><i></i>回答期間變化<span class="spacer"></span><span id="historyLabel"></span></div>
+ <div class="trace" id="resultTrace"></div>
+</div>
+<section id="matchMonitor" class="panel gameOnly">
+ <div class="panelTitle"><i></i><span id="matchTimerLabel">回答倒數</span><span class="spacer"></span><span id="matchPlayer">第 01 位</span></div>
+ <div class="timerBody">
+  <div class="dial"><svg viewBox="0 0 146 146" aria-hidden="true"><circle cx="73" cy="73" r="66" class="dialBack"/><circle cx="73" cy="73" r="66" id="matchRing" pathLength="60"/><circle cx="73" cy="73" r="57" class="dialMarks" pathLength="120"/></svg><strong id="matchClock">01:00</strong><span id="matchPhase">準備中</span></div>
+  <div id="matchVitals"><div>有效分析<b id="matchValid">0.0 秒</b></div><div>清晰人聲<b id="matchVoice">0.0 秒</b></div><div>紅燈累計<b id="matchRed">0 / 15 秒</b></div></div>
+  <div id="matchMic"><svg><use href="#mic"/></svg><span id="matchSound">等候收音</span><div><i></i></div></div>
+ </div>
+</section>
+<section class="panel analysis">
+<div class="panelTitle"><i></i>語音分析<span class="spacer"></span><span id="micStatus">未連接</span></div>
+<div class="stats">
+<div class="pitch">
+<div>音高 <span>Hz</span><span id="delta"></span></div>
+<div><b id="hz" class="word">等待收音</b><button class="bare" id="reset" title="重新校準面部與語音">基準 <span id="baseline">—</span></button></div>
+</div>
+<div class="volume"><div>音量 <span id="db">— dBFS</span></div><div class="level"><span>左</span><div><b id="left"></b></div></div><div class="level"><span>右</span><div><b id="right"></b></div></div></div>
+<div class="readings">
+<div><span>語速估算</span><b id="rate">—</b></div>
+<div title="自動字幕中的改口用語次數，只供覆核"><span>改口用語</span><b id="correct">—</b></div>
+<div title="按自動字幕估算重複開頭的次數"><span>重複起句</span><b id="repeat">—</b></div>
+<div><span>停頓次數</span><b id="pauses">—</b></div>
+<div><span>眨眼次數</span><b id="blinks">—</b></div>
+<div><span>回答延遲</span><b id="latency">—</b></div>
+</div>
+<div class="change"><div>音高偏移 <span id="variation">—</span></div><div class="level"><div><b id="changeBar"></b></div></div></div>
+</div>
+</section>
+</div>
+<section class="panel faceMeter" id="faceMeter" data-lamp="none" aria-label="綜合變化指數">
+ <div class="bigDigits" aria-label="變化百分比"><strong id="percent">—</strong><span>%</span></div>
+ <div class="signal">
+  <div class="signalTitle"><strong id="scoreTitle">綜合變化</strong><span id="grade" role="status">待機</span><small class="gameOnly scoreCaveat">遊戲分，唔代表說謊機率</small></div>
+  <div id="breakdown" aria-label="四項變化幅度，各佔四分之一">
+   <div title="眼眉、眼瞼、視線及嘴部動作"><span>表情</span><b id="item0">—</b><i></i></div>
+   <div title="語氣起伏，根據音調跨度和音量強弱變化估算"><span>語氣</span><b id="item1">—</b><i></i></div>
+   <div title="最近說話的音高與個人基準的差異"><span>音高</span><b id="item2">—</b><i></i></div>
+   <div title="最近六秒的停頓長度和次數，對照個人基準"><span>停頓</span><b id="item3">—</b><i></i></div>
+   <div class="gameOnly" title="比較視線方向變化，眨眼時不計"><span>眼神</span><b id="item4">—</b><i></i></div>
+   <div class="gameOnly" id="breathPart" title="只參考胸口可見的週期起伏，訊號不足不計"><span>呼吸參考</span><b id="item5">—</b><i></i></div>
+  </div>
+  <div class="gauge" aria-hidden="true"><b id="fill"></b></div>
+  <div id="drivers">面向鏡頭，自然說話 15 秒</div>
+ </div>
+ <div class="lights" aria-label="三色指示燈">
+  <div class="lamp green"><i></i><span>0–30</span></div>
+  <div class="lamp yellow"><i></i><span>31–80</span></div>
+  <div class="lamp red"><i></i><span>81–100</span></div>
+ </div>
+ <div class="alarmTools">
+  <button id="alarmToggle" aria-pressed="true" title="開啟或關閉紅燈警報聲">
+    <svg><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg><span id="alarmStatus">警報聲開</span>
+  </button>
+  <button id="alarmTest" title="依次測試綠、黃、紅燈，聲音開啟時會播放警報">試燈</button>
+  <button id="faceReset" title="重新建立表情與聲音基準" disabled><svg><path d="M3 4v6h6m-6 0a9 9 0 1 1 1 7"/></svg>重新校準</button>
+ </div>
+</section>
+<section class="gameOnly" id="matchPanel" data-phase="off">
+ <div class="panel controlDeck">
+  <div class="panelTitle"><i></i><span id="matchStep">今輪設定</span><span class="spacer"></span><label id="autoSetting">停頓後計分<select id="matchAuto"><option value="2">2 秒</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="0">關閉</option></select></label><span id="matchOrder"></span></div>
+  <div id="matchForm">
+   <label>參賽者暱稱<input id="matchName" maxlength="16" placeholder="參賽者 01" autocomplete="off"></label>
+   <label>累計紅燈淘汰<select id="matchLimit"><option value="5">5 秒</option><option value="10">10 秒</option><option value="15" selected>15 秒</option><option value="30">30 秒</option><option value="0">不淘汰</option></select></label>
+   <label class="promptField">主持人問題<input id="matchPrompt" maxlength="80" placeholder="可以即場問，唔使填" autocomplete="off"></label>
+   <button id="matchStart" class="primary"><svg><use href="#camera"/></svg>開鏡頭同咪校準</button>
+  </div>
+  <div class="turnInfo" id="matchActions" hidden>
+   <strong id="matchTopic"></strong>
+   <p id="matchInstruction" role="status"></p>
+   <div class="turnButtons">
+    <button id="matchAnswer" class="primary" hidden><svg><use href="#play"/></svg>開始回答</button>
+    <button id="matchNext" class="primary" hidden>下一位</button>
+    <button id="matchEnd" class="primary" hidden disabled><svg><use href="#stop"/></svg>結束並計分</button>
+    <button id="matchAbort" class="danger" hidden>取消今輪</button>
+    <button id="matchDone" hidden>結算排名</button>
+    <button id="matchAgain" class="primary" hidden>重新開賽</button>
+   </div>
+  </div>
+  <div id="matchNote"></div>
+ </div>
+ <div class="panel scoreDeck">
+  <div class="panelTitle"><svg><use href="#trophy"/></svg><strong id="matchRankTitle">排行榜</strong><span id="matchTotal">0 / 10</span><span class="spacer"></span><button id="matchFinish" class="mini" hidden>結算排名</button><button id="matchExport" class="mini" disabled>匯出成績</button><button id="matchClear" class="mini" disabled>清空</button></div>
+  <div id="matchBoard" aria-label="參賽者排行榜"></div>
+ </div>
+</section>
+<section class="panel editor">
+<div class="tools"><strong>時間軸</strong><b id="clock">00:00.00</b><span id="duration"></span>
+<div id="transport" hidden><button class="icon" id="back" title="上一格 (←)" aria-label="上一格"><svg><use href="#prev"/></svg></button><button class="icon" id="playBtn" title="播放或暫停 (空白鍵)" aria-label="播放或暫停"><svg><use id="playIcon" href="#play"/></svg></button><button class="icon" id="forward" title="下一格 (→)" aria-label="下一格"><svg><use href="#next"/></svg></button>
+<select id="speed" aria-label="播放速度"><option value="0.25">0.25 倍</option><option value="0.5">0.5 倍</option><option value="0.75">0.75 倍</option><option value="1" selected>1 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select></div>
+<div class="spacer"></div>
+<button id="ask" hidden title="開始提問，再按一次結束提問（空白鍵）"><svg><use href="#mic"/></svg><span id="askLabel">開始提問</span></button>
+<button id="mark" hidden title="在這一刻加入標記 (M)"><svg><use href="#flag"/></svg>標記</button>
+<div class="zoomGroup"><button class="icon" id="wider" title="縮小時間軸" aria-label="縮小時間軸"><svg><use href="#minus"/></svg></button><span id="span">12 秒</span><button class="icon" id="narrower" title="放大時間軸" aria-label="放大時間軸"><svg><use href="#plus"/></svg></button></div>
+</div>
+<input id="scrub" type="range" min="0" max="100" step=".001" value="0" hidden aria-label="影片播放位置">
+<div class="timeline"><canvas id="timeline"></canvas><div id="tip" hidden></div></div>
+</section>
+<footer><span class="gameOnly gameNotice"><svg><use href="#lock"/></svg>只在本機分析　·　測謊指數係遊戲分，唔代表說謊機率</span><span class="notice"><svg><use href="#lock"/></svg>本機分析<span class="sep">·</span>變化指數無法判斷真偽</span><div class="spacer"></div><span id="activity"></span><label for="lang">自動字幕</label>
+<select id="lang"><option value="hk">廣東話</option><option value="zh">普通話</option><option value="en">英語</option><option value="auto">自動偵測</option><option value="off">關閉</option></select>
+<button id="full" class="icon" title="切換全螢幕" aria-label="切換全螢幕"><svg><use href="#zoom"/></svg></button></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="guide"><div class="guideTitle"><h2>使用聲跡</h2><button id="dismiss" class="icon" aria-label="關閉"><svg><use href="#cross"/></svg></button></div>
+<p>想玩一分鐘問答？撳頂部「測謊遊戲」，每人校準後由主持人提問，撳「開始回答」先計時。答完停低 3 秒會自動計分，最長 60 秒。</p>
+<h3>1　面向鏡頭，自然說話 15 秒</h3>
+<p>取得對方同意後，按「開啟鏡頭及咪高峰」。請同一個人用平常的聲線說幾句，中間自然停頓。系統會累計 15 秒清晰面部畫面，同時收集至少 2 秒有音高的聲音。換人請按「重新校準」。</p>
+<h3>2　睇綜合變化</h3>
+<p>大字百分比是四項變化分數的平均值，四捨五入至整數。每項各佔 25%，分數越大，表示與校準時的差別越明顯。</p>
+<p><b>表情</b>　比較眼眉、眼瞼、視線和嘴部動作。<br>
+<b>語氣</b>　以最近一段說話的音調跨度及音量強弱起伏估算，不推測情緒。<br>
+<b>音高</b>　比較最近一段說話的音高中位數與平常聲線。<br>
+<b>停頓</b>　比較最近 6 秒的停頓長度和次數。約 0.4 秒以上的語音間隔才計入。</p>
+<p>短暫停頓期間，語氣及音高沿用停頓前最近約 1.8 秒的聲音。超過 4 秒沒有可用語音，或面部離開鏡頭，便暫停綜合計分。選擇「只開鏡頭」時，畫面會標明只用表情分數。</p>
+<p class="important">這是自訂的變化刻度，不能代表說謊機率，也無法量度心理壓力。</p>
+<p>0–30% 亮綠燈，31–80% 亮黃燈，81% 起亮紅燈。持續紅燈約半秒會響兩聲，並在時間軸留下標記。每次警報至少相隔 5 秒，指數回落後才會再次觸發。按「警報聲開」可靜音，按「試燈」可預覽示範數值與音效。</p>
+<p>匯入影片時，系統會用開頭最多 15 秒抽樣。可移到另一個片段再按「重新校準」。沒有可用音軌或選定片段缺乏語音時，只顯示表情指數。暫停或拖動影片時不會響警報。</p>
+<h3>3　分開提問與回答</h3>
+<p>按「開始提問」或空白鍵，問完再按一下。提問期間暫停綜合評分，問完後重新收集回答的聲音，並以首段有音高的聲音估算回答延遲。咪高峰不能自動分辨講者，請避免同時說話。按 M 可加入標記。</p>
+<h3>4　檢視語音與動作</h3>
+<p>主畫面四項分數是相對基準的變化刻度，右方語音面板則列出即時讀數和累計次數。特寫會標出眼眉、眼睛和嘴部的可見動作。音高偏移顯示相對基準的百分比，色條長度表示偏移幅度，50% 滿格。語音中斷約 0.4 秒會標記為停頓。背景聲音、口音及遮擋都可能造成誤差。</p>
+<p>選擇字幕語言後，本機會分段辨識，延遲數秒。粵語或有錯字。「改口用語」標示「我講錯」等字眼，「重複起句」標示「我，我」等句首重複，都只根據字幕估算，並不證明改過口供。語速依字幕每秒字數或英文詞數估算。匯入影片可拖動時間軸，用左右鍵每次移動約 1/30 秒，或切換慢速重播。</p>
+<h3>私隱與限制</h3>
+<p>即時模式只在記憶體暫存近期縮圖、聲音片段及訊號，停止時清除。不會自動儲存錄影或傳到網上。按「停止分析」、切到其他分頁或最小化視窗時，程式會關閉鏡頭及咪高峰並清除分析。</p>
+<p class="important">聲音與動作有很多成因。這個工具無法測出心理壓力，亦無法確認一個人有沒有說謊。</p>
+</dialog>
+<dialog id="matchDetail"><div class="guideTitle"><h2 id="matchDetailName"></h2><button id="closeDetail" class="icon" aria-label="關閉"><svg><use href="#cross"/></svg></button></div><p id="matchDetailLine"></p><div class="trace" id="detailTrace"></div><div class="tableHead"><span>項目</span><span>平均變化</span><span>有讀數時間</span></div><div id="matchData"></div><p id="matchDetailFoot"></p><p class="important">只計有讀數嘅時段。呼吸參考反映胸口可見起伏。所有分數只供遊戲，無法判斷真偽。</p></dialog>
+<dialog id="gameRules">
+ <div class="guideTitle"><h2>一分鐘測謊機</h2><button class="icon" id="closeRules" aria-label="關閉"><svg><use href="#cross"/></svg></button></div>
+ <h3>先校準，再由主持人問問題</h3>
+ <p>徵得同意後，每次一個人入鏡，影到面、膊頭同上胸。用平時把聲講 15 秒，最少要有 2 秒清晰人聲。校準好先由主持人提問。問完撳「開始回答」。倒數 3 秒之後開始計時，最長 60 秒。提問同倒數都唔計分。</p>
+ <h3>講完停低幾秒就自動計分</h3>
+ <p>「停頓後計分」預設 3 秒，可以改為 2 秒、5 秒或者關閉。開始回答後，收到人聲同有效讀數先會啟動。見到倒數時繼續講，倒數就會取消。最後等候自動計分嗰段時間唔會計入成績。短暫停頓後再講，仍然會分析講嘢中間嘅停頓。</p>
+ <p>咪高峰亦可能收到旁人嘅聲音，回答期間請其他人保持安靜。</p>
+ <p>一有綜合讀數，就可以撳「結束並計分」。中途收唔清楚，之前嘅分數都會保留。時間到會自動結算。撳「放棄今輪」先會取消成績。</p>
+ <h3>大字百分比點計？</h3>
+ <p>表情、語氣、音高同停頓係四個基本項目。視線穩定可追蹤時會加入眼神，胸口有清晰週期起伏時會加入呼吸參考。每一刻只平均有讀數嘅項目，最後再按有效時間計平均。胸口起伏只係畫面動作，唔係呼吸率。光線、講嘢、郁身同遮擋都會影響讀數。結果圖每條柱係一秒內嘅平均變化，冇讀數嘅位置會留空。</p>
+ <p>綠燈 0–30%，黃燈 31–80%，紅燈 81% 起。持續紅燈約半秒會響兩聲。指數回落後先可以再響，兩次至少隔 5 秒。淘汰計紅燈總時間，唔係計響幾多次。第一位完成後就會鎖定淘汰設定。</p>
+ <h3>點樣分勝負？</h3>
+ <p>只要有有效讀數就可以上榜。紅燈累計達到所選秒數就出局。其餘參賽者以全段指數低者勝，同分比較紅燈時間，再相同就並列。上限 10 人，可以提早結算。每輪完成自動關鏡頭同咪，回答期間轉分頁或裝置斷線會停止收音同拍攝，有讀數就會提早計分。成績只保留喺呢個分頁，重新整理會清空。匯出檔案只包含暱稱同分數紀錄。</p>
+ <p class="important">測謊指數只係遊戲分，反映同自己平時相比嘅反應變化，唔代表講大話嘅機率。請尊重參賽者，可以隨時跳過問題或者取消今輪。</p>
+</dialog>
+<dialog id="gameConfirm">
+ <h2 id="gameConfirmTitle"></h2><p id="gameConfirmMsg"></p>
+ <div class="turnButtons"><button id="gameCancel">取消</button><button id="gameOK" class="primary">確定</button></div>
+</dialog>
+<dialog id="offlineInfo" aria-labelledby="offlineTitle">
+  <div class="guideTitle"><h2 id="offlineTitle">喺 iPad 離線使用</h2><button class="icon" id="closeOffline" aria-label="關閉"><svg><use href="#cross"/></svg></button></div>
+  <section class="offlineCard">
+   <div><strong id="offlineSummary">檢查離線</strong><span>聲跡　·　約 74 MB</span></div>
+   <progress id="offlineBar" max="100" value="0"></progress>
+   <p id="offlineStatus" role="status"></p>
+   <button id="offlineRetry" hidden>重新下載</button>
+  </section>
+  <div id="installSteps">
+   <h3>首次安裝　·　免登入</h3>
+   <ol>
+    <li>喺 Safari 撳「分享」，揀「加入主畫面」。如果未見到，撳「檢視更多內容」。</li>
+    <li>開啟「打開為網頁 App」（如有），再撳「加入」。</li>
+    <li>保持連線，喺主畫面撳「聲跡」。等到上面顯示「離線就緒」先斷網。</li>
+   </ol>
+  </div>
+  <p id="standaloneNote" hidden>如果清除咗網站資料，或者系統移除咗離線檔案，請重新連線下載。</p>
+  <h3>鏡頭同咪高峰</h3>
+  <p id="offlineAccess">撳「開鏡頭同咪校準」，兩項都揀「允許」。如果之前拒絕過，請喺 iPad 設定檢查 Safari 同「聲跡」嘅相機及咪高峰權限。</p>
+  <p>試玩時請保持畫面開啟。成績只會喺今次開啟期間保留，離開前記得匯出。</p>
+  <p class="important">有連結就可以玩。每部 iPad 嘅排行榜各自獨立，聲畫、字幕同分數唔會上載。</p>
+</dialog>
+</body></html>
